@@ -319,6 +319,22 @@ Deno.test("packing reports sizes, capacity, overlap, and enum fields", async () 
   }
 });
 
+// A frame a little larger each time (an encoder fed a widening viewport):
+// each release returns its bytes, so the arena holds only the live pair,
+// as a transform holds its input and output.
+Deno.test("allocator reuses released space for growing requests", async () => {
+  const runtime = await standalone();
+  const limit = 64 * 1024 * 1024;
+  assert(runtime.exports.color_set_memory_limit(limit) === 0, "limit set");
+  for (let step = 0; step < 40; step++) {
+    const size = 8 * 1024 * 1024 + step * 65536;
+    const input = runtime.exports.color_alloc(size);
+    const output = runtime.exports.color_alloc(size);
+    assert(input !== 0 && output !== 0, `step ${step}: two ${size}-byte blocks fit under ${limit} bytes`);
+    assert(runtime.free(output) === 0 && runtime.free(input) === 0, `step ${step}: released`);
+  }
+});
+
 Deno.test("allocator grows, enforces its ceiling, reuses releases, and rejects stale frees", async () => {
   const runtime = await standalone();
   const originalBytes = runtime.memory.buffer.byteLength;

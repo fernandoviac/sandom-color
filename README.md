@@ -20,6 +20,10 @@ with the CSS Color 4 binary search
 with local MINDE, routes linear RGB between primaries sets by primaries code
 and converts source planes to straight sRGB RGBA8.
 
+0.5.1 merges released blocks of the color arena. A release merges each run of
+free blocks and gives a free last block back to the arena. Thus a series of
+larger requests does not grow the arena to its limit.
+
 ## Boundaries
 
 This project owns color semantics and color-profile processing. A renderer owns
